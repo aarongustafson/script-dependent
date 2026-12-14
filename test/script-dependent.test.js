@@ -16,6 +16,41 @@ afterEach(() => {
 });
 
 describe('readiness', () => {
+	it('reports failure after state/visibility updates and keeps retry attempts distinct', async () => {
+		const failure = new Error('Failure');
+		const load = vi
+			.spyOn(ScriptDependentElement, '_importModule')
+			.mockRejectedValue(failure);
+		const element = gate();
+		const events = [];
+		element.addEventListener('script-dependent:error', (event) => {
+			events.push(event);
+			expect(element.state).toBe('error');
+			expect(element.hidden).toBe(true);
+			expect(event.target).toBe(element);
+			expect(event.detail).toEqual({
+				script: new URL('/module.js', document.baseURI).href,
+				error: failure,
+			});
+			expect(event.bubbles).toBe(true);
+			expect(event.composed).toBe(true);
+			expect(event.cancelable).toBe(false);
+		});
+		document.body.append(element);
+		await settle();
+		element.script = '/module.js';
+		await settle();
+		expect(load).toHaveBeenCalledOnce();
+		element.retry();
+		await settle();
+		expect(events).toHaveLength(2);
+		element.remove();
+		element.retry();
+		await settle();
+		expect(element.state).toBe('idle');
+		expect(load).toHaveBeenCalledTimes(2);
+	});
+
 	it('preserves actual light-DOM nodes and reveals only after initialization', async () => {
 		let finish;
 		const initialize = vi.fn(

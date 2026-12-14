@@ -34,6 +34,19 @@ describe('published API and automation', () => {
 		expect(element.members.map((member) => member.name)).toEqual(
 			expect.arrayContaining(['script', 'state', 'retry']),
 		);
+		expect(
+			element.members.find((member) => member.name === 'script'),
+		).toMatchObject({
+			attribute: 'script',
+			reflects: true,
+			default: 'null',
+		});
+		expect(
+			element.members.find((member) => member.name === 'state'),
+		).toMatchObject({ readonly: true, default: "'idle'" });
+		expect(
+			element.attributes.map((attribute) => attribute.name),
+		).not.toContain('hidden');
 		expect(element.events.map((event) => event.name).sort()).toEqual([
 			'script-dependent:error',
 			'script-dependent:loading',
