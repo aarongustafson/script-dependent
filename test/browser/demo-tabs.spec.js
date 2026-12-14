@@ -2,6 +2,50 @@ import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { serveDemo } from './demo-fixture.js';
 
+test('the recovery link opens the existing live panel before native keyboard navigation', async ({
+	page,
+}) => {
+	await serveDemo(page, { tabs: true });
+	await page.goto('http://code-demo.test/demo/index.html');
+	await expect(page.locator('#demo-tabs-controls button')).toHaveAttribute(
+		'aria-pressed',
+		'true',
+	);
+	const existing = page.locator('#existing-markup');
+	const field = page.locator('#existing-text');
+	const originalField = await field.elementHandle();
+	const draft = await field.inputValue();
+	await expect(
+		existing.getByRole('tab', { name: 'Code', exact: true }),
+	).toHaveAttribute('aria-selected', 'true');
+	await expect(field).toBeHidden();
+	const failure = page.locator('#failure-recovery');
+	const liveTab = failure.getByRole('tab', {
+		name: 'Live example',
+		exact: true,
+	});
+	await liveTab.focus();
+	await page.keyboard.press('Enter');
+	const recovery = failure.getByRole('link', {
+		name: 'Use the ordinary text field',
+		exact: true,
+	});
+	await recovery.focus();
+	await page.keyboard.press('Enter');
+	await expect(field).toBeVisible();
+	await expect(field).toBeFocused();
+	await expect(field).toHaveValue(draft);
+	await expect(page).toHaveURL(
+		'http://code-demo.test/demo/index.html#existing-text',
+	);
+	expect(
+		await field.evaluate(
+			(element, saved) => element === saved,
+			originalField,
+		),
+	).toBe(true);
+});
+
 test('presentation changes preserve pending readiness, live nodes, and entered text', async ({
 	page,
 }) => {
