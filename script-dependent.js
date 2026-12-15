@@ -3,6 +3,14 @@
  * Replays pre-definition script assignments during connected or detached upgrade.
  * @element script-dependent
  * @attr {string} script - HTTP(S) module URL, resolved against document.baseURI.
+ * @attr {string} hidden - Native visibility gate inherited from HTMLElement.
+ * Author hidden in the initial markup. The component owns hidden during
+ * loading, failure, and disconnect; the first successful attempt removes it.
+ * After readiness, the author's hidden choice is sampled when retry, source
+ * change, or disconnect begins. Subsequent success preserves presence-based
+ * hiding, not the original attribute token. Changing hidden alone does not
+ * start initialization; connection, script changes, and retry drive attempts.
+ * Do not use hidden="until-found" or CSS that overrides native hiding.
  * @fires script-dependent:loading - A new readiness attempt has started.
  * @fires script-dependent:ready - Module evaluation and initialization succeeded.
  * @fires script-dependent:error - The current readiness attempt failed.
