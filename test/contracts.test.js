@@ -44,9 +44,6 @@ describe('published API and automation', () => {
 		expect(
 			element.members.find((member) => member.name === 'state'),
 		).toMatchObject({ readonly: true, default: "'idle'" });
-		expect(
-			element.attributes.map((attribute) => attribute.name),
-		).not.toContain('hidden');
 		expect(element.events.map((event) => event.name).sort()).toEqual([
 			'script-dependent:error',
 			'script-dependent:loading',
@@ -57,6 +54,43 @@ describe('published API and automation', () => {
 				.find((module) => module.path === 'define.js')
 				.exports.map((entry) => entry.name),
 		).toContain('defineScriptDependent');
+	});
+
+	it('documents native hidden provenance and visibility ownership without claiming an own accessor', () => {
+		const element = json('custom-elements.json').modules.find(
+			(module) => module.path === 'script-dependent.js',
+		).declarations[0];
+		const hidden = element.attributes.find(
+			(attribute) => attribute.name === 'hidden',
+		);
+		expect(hidden).toMatchObject({
+			type: { text: 'string' },
+			inheritedFrom: { name: 'HTMLElement', package: 'global:' },
+		});
+		expect(hidden).not.toHaveProperty('fieldName');
+		expect(element.members.some((member) => member.name === 'hidden')).toBe(
+			false,
+		);
+		expect(hidden.description).toMatch(/loading, failure, and disconnect/);
+		expect(hidden.description).toMatch(/first successful attempt removes/);
+		expect(hidden.description).toMatch(
+			/After readiness.*sampled when retry, source change, or disconnect begins/,
+		);
+		expect(hidden.description).toMatch(
+			/preserves presence-based hiding, not the original attribute token/,
+		);
+		expect(hidden.description).toMatch(
+			/Changing hidden alone does not start initialization/,
+		);
+		expect(hidden.description).toMatch(
+			/connection, script changes, and retry drive attempts/,
+		);
+		expect(hidden.description).toMatch(/Do not use hidden="until-found"/);
+		const source = readFileSync('script-dependent.js', 'utf8');
+		const documented = source
+			.match(/@attr \{string\} hidden - ([\s\S]*?)(?=\n \* @)/)?.[1]
+			.replace(/\n \*\s*/g, ' ');
+		expect(documented).toBe(hidden.description);
 	});
 
 	it('packs every runtime/types/manifest entry and preserves release scripts', () => {

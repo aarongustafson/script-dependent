@@ -155,12 +155,15 @@ chosen to keep the wrapper hidden.
 
 - Include `hidden` in the initial HTML. CSS such as `:not(:defined)` does not
   cover the time between element definition and module readiness.
-- The component owns `hidden` during loading and failure. Don’t change it
+- The component owns `hidden` during loading, failure, and disconnect. Don’t change it
   during those states; use the events to manage separate fallback content.
 - On the first successful attempt, the component removes `hidden`.
 - Once ready, authors can hide or show the wrapper. If it is hidden when a
   retry, source change, or disconnect starts, that choice is preserved on
-  subsequent success. Authors can show it again when ready.
+  subsequent success. This preserves presence-based hiding, not the original
+  attribute token. Authors can show it again when ready.
+- Changing `hidden` alone doesn’t start initialization. Connection, changes to
+  `script`, and `retry()` drive attempts.
 - Do not use `hidden="until-found"` for this gate, or override the browser’s
   hiding behavior with CSS. This is a readiness aid, not a security boundary.
 
