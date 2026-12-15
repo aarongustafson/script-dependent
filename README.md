@@ -119,9 +119,20 @@ that hidden content; it is responsible for making its setup repeatable.
 | `retry()`                     | —                        | Starts another attempt when connected. Does nothing while disconnected.                                                                     |
 | `data-script-dependent-state` | absent before connection | Component-owned state output for styling; not configuration.                                                                                |
 
+The `script` getter returns the authored attribute, not the resolved URL.
+Changing it while connected starts a new attempt immediately; assigning the
+same attribute value does not. Assignments made before definition take
+precedence over the attribute and pass through the setter during upgrade,
+including an explicit `customElements.upgrade()` while disconnected. Detached
+configuration changes do not load modules; connection starts the attempt.
+`retry()` returns `undefined` immediately; listen for completion events.
+
 ### Events and messages
 
-All events bubble and are composed:
+All events dispatch on the wrapper, bubble, and are composed and noncancelable.
+They describe attempts, not just changes to the state value: a retry emits a
+new loading event even if the previous attempt was still loading. State and
+visibility are updated before each event; stale attempts emit no completion.
 
 | Event                      | Detail              | Meaning                                                                                                             |
 | -------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -132,6 +143,7 @@ All events bubble and are composed:
 Listen before inserting the wrapper or importing its registration module if
 you need the initial loading event. Error events expose the original error;
 they do not automatically announce it or render a message.
+Preventing an event’s default does not stop loading or revealing content.
 
 The component generates no user-facing labels or messages. Author and translate
 loading, failure, and recovery text outside the hidden region. The
@@ -215,6 +227,16 @@ fallbacks remain. Test the actual content and task with keyboard and assistive
 technology; this wrapper cannot make arbitrary content accessible.
 
 ## Development
+
+Browser CI uses the official Playwright image rather than downloading browser
+engines and system packages on each run. Keep its version in
+`.github/workflows/ci.yml` aligned with the locked Playwright packages;
+`test/browser-ci.test.js` checks that match and the suite/job timeout ordering.
+CI uses one worker with a 10-minute suite limit inside a 20-minute job.
+Failed tests retain traces in `test-results/`, uploaded as
+`browser-failure-evidence` for seven days. Inspect a downloaded trace with
+`npx playwright show-trace path/to/trace.zip`. Traces can include page and
+network data, so review their contents before sharing.
 
 ```sh
 npm ci

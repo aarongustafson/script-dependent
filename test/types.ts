@@ -9,7 +9,12 @@ const element = document.createElement('script-dependent');
 const typed: ScriptDependentElement = element;
 typed.script = './module.js';
 typed.script = undefined;
+typed.script = null;
 const state: ScriptDependentState = typed.state;
+// @ts-expect-error Readiness state is component-owned.
+typed.state = 'ready';
+// @ts-expect-error Script configuration accepts strings or nullish values.
+typed.script = 42;
 typed.retry();
 const registered: boolean = defineScriptDependent();
 register();
@@ -24,6 +29,14 @@ element.addEventListener('script-dependent:error', (event) => {
 	void error;
 	void source;
 });
+for (const name of [
+	'script-dependent:loading',
+	'script-dependent:ready',
+] as const)
+	element.addEventListener(name, (event) => {
+		const source: string | null = event.detail.script;
+		void source;
+	});
 void module;
 void state;
 void registered;

@@ -5,9 +5,7 @@ export default defineConfig({
 	fullyParallel: true,
 	workers: 1,
 	reporter: 'list',
-	use: {
-		viewport: { width: 1000, height: 800 },
-	},
+	use: { trace: 'retain-on-failure', viewport: { width: 1000, height: 800 } },
 	projects: [
 		{ name: 'chromium', use: { ...devices['Desktop Chrome'] } },
 		{ name: 'firefox', use: { ...devices['Desktop Firefox'] } },

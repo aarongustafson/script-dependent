@@ -5,6 +5,28 @@ import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
+	await page.addInitScript(() => {
+		localStorage.setItem('web-component-demo-tabs', 'off');
+	});
+	await page.route(
+		'https://cdn.jsdelivr.net/npm/@aarongustafson/tabbed-interface@3.2.0/*',
+		async (route) => {
+			const name = new URL(route.request().url()).pathname
+				.split('/')
+				.at(-1);
+			expect(['define.js', 'tabbed-interface.js']).toContain(name);
+			await route.fulfill({
+				contentType: 'text/javascript',
+				body: await readFile(
+					resolve(
+						root,
+						'node_modules/@aarongustafson/tabbed-interface',
+						name,
+					),
+				),
+			});
+		},
+	);
 	await page.route(
 		'https://cdn.jsdelivr.net/npm/microlighter@2.2.0/dist/**',
 		(route) => route.abort(),
@@ -48,6 +70,95 @@ test.afterAll(async () => {
 	await new Promise((resolve, reject) =>
 		server.close((error) => (error ? reject(error) : resolve())),
 	);
+});
+
+test('disconnected upgrades replay script configuration without starting work', async ({
+	page,
+}) => {
+	await page.route('**/blank.html', (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: '<!doctype html><title>Disconnected upgrade</title><body></body>',
+		}),
+	);
+	await page.route('**/upgraded-module.js', (route) =>
+		route.fulfill({
+			contentType: 'text/javascript',
+			body: 'export const ready = true;',
+		}),
+	);
+	await page.goto(`${origin}/blank.html`);
+	const disconnected = await page.evaluate(async () => {
+		const { ScriptDependentElement } = await import(
+			new URL('/script-dependent.js', location.href).href
+		);
+		const gate = document.createElement('late-script-dependent');
+		gate.id = 'late';
+		gate.hidden = true;
+		gate.innerHTML = '<button type="button">Action</button>';
+		gate.setAttribute('script', '/authored-module.js');
+		gate.script = '/before-definition.js';
+		globalThis.upgradeEvents = [];
+		for (const name of ['loading', 'ready', 'error'])
+			gate.addEventListener(`script-dependent:${name}`, (event) => {
+				globalThis.upgradeEvents.push({
+					name,
+					state: gate.state,
+					hidden: gate.hidden,
+					bubbles: event.bubbles,
+					composed: event.composed,
+					cancelable: event.cancelable,
+					script: event.detail.script,
+				});
+			});
+		customElements.define(
+			'late-script-dependent',
+			class extends ScriptDependentElement {},
+		);
+		customElements.upgrade(gate);
+		const replayed = gate.getAttribute('script');
+		const shadowsAccessor = Object.hasOwn(gate, 'script');
+		gate.script = '/upgraded-module.js';
+		gate.retry();
+		globalThis.upgradedGate = gate;
+		await Promise.resolve();
+		return {
+			replayed,
+			shadowsAccessor,
+			script: gate.getAttribute('script'),
+			state: gate.state,
+			events: globalThis.upgradeEvents,
+		};
+	});
+	expect(disconnected).toEqual({
+		replayed: '/before-definition.js',
+		shadowsAccessor: false,
+		script: '/upgraded-module.js',
+		state: 'idle',
+		events: [],
+	});
+	await page.evaluate(() => document.body.append(globalThis.upgradedGate));
+	await expect(page.locator('#late')).toBeVisible();
+	expect(await page.evaluate(() => globalThis.upgradeEvents)).toEqual([
+		{
+			name: 'loading',
+			state: 'loading',
+			hidden: true,
+			bubbles: true,
+			composed: true,
+			cancelable: false,
+			script: '/upgraded-module.js',
+		},
+		{
+			name: 'ready',
+			state: 'ready',
+			hidden: false,
+			bubbles: true,
+			composed: true,
+			cancelable: false,
+			script: `${origin}/upgraded-module.js`,
+		},
+	]);
 });
 
 test('class-only import is inert and real cached modules initialize per wrapper with cleanup', async ({

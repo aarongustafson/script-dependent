@@ -18,8 +18,10 @@
 							"kind": "field",
 							"name": "script",
 							"attribute": "script",
+							"reflects": true,
 							"type": { "text": "string | null" },
-							"description": "Required HTTP(S) module URL resolved against document.baseURI."
+							"default": "null",
+							"description": "Reflected authored HTTP(S) module URL, resolved against document.baseURI when loading. Setter accepts string, null, or undefined; nullish values remove the attribute. Pre-definition assignments override markup during connected or disconnected upgrade. Changes start an attempt only while connected."
 						},
 						{
 							"kind": "field",
@@ -29,12 +31,12 @@
 								"text": "'idle' | 'loading' | 'ready' | 'error'"
 							},
 							"default": "'idle'",
-							"description": "Current readiness state, reflected in data-script-dependent-state."
+							"description": "Current readiness state, idle before connection and after disconnect. Reflected in data-script-dependent-state after an attempt or disconnect; stale attempts cannot update it."
 						},
 						{
 							"kind": "method",
 							"name": "retry",
-							"description": "Aborts the previous initializer and retries when connected; browser module caching still applies.",
+							"description": "Aborts the previous initializer and starts a new attempt when connected; does nothing while disconnected. Returns immediately; completion is reported by events. Browser module caching still applies.",
 							"return": { "type": { "text": "void" } }
 						}
 					],
@@ -44,11 +46,6 @@
 							"fieldName": "script",
 							"type": { "text": "string" },
 							"description": "Required module URL. Changes hide content, abort initialization and start again."
-						},
-						{
-							"name": "hidden",
-							"type": { "text": "boolean" },
-							"description": "Author initially. Component-owned during loading/error; removed on success unless the author hid previously ready content."
 						},
 						{
 							"name": "data-script-dependent-state",
@@ -64,21 +61,21 @@
 							"type": {
 								"text": "CustomEvent<ScriptDependentDetail>"
 							},
-							"description": "Bubbling, composed event with authored detail.script when an attempt starts."
+							"description": "Bubbling, composed, noncancelable notification on the host after it becomes hidden and loading. detail.script is the authored string or null. Emitted for each attempt, including retries while loading."
 						},
 						{
 							"name": "script-dependent:ready",
 							"type": {
 								"text": "CustomEvent<ScriptDependentDetail>"
 							},
-							"description": "Bubbling, composed event with resolved detail.script after evaluation and initialization succeed."
+							"description": "Bubbling, composed, noncancelable notification on the host after evaluation and initialization succeed and state/visibility update. detail.script is the resolved HTTP(S) URL string. Stale attempts emit nothing."
 						},
 						{
 							"name": "script-dependent:error",
 							"type": {
 								"text": "CustomEvent<ScriptDependentErrorDetail>"
 							},
-							"description": "Bubbling, composed event with detail.script and detail.error when the current attempt fails; content stays hidden."
+							"description": "Bubbling, composed, noncancelable notification on the host after the current attempt fails and the host becomes hidden with error state. detail.script is the resolved URL string after URL validation succeeds, otherwise the authored string or null; detail.error is the original unknown failure. Stale attempts emit nothing."
 						}
 					],
 					"cssProperties": [],

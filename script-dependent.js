@@ -1,5 +1,6 @@
 /**
  * Reveals light-DOM content after module evaluation and optional initialization.
+ * Replays pre-definition script assignments during connected or detached upgrade.
  * @element script-dependent
  * @attr {string} script - HTTP(S) module URL, resolved against document.baseURI.
  * @fires script-dependent:loading - A new readiness attempt has started.
@@ -18,6 +19,11 @@ export class ScriptDependentElement extends HTMLElement {
 		this._connected = false;
 		this._materialized = false;
 		this._preserveHidden = false;
+		if (Object.hasOwn(this, 'script')) {
+			const value = this.script;
+			delete this.script;
+			this.script = value;
+		}
 	}
 
 	get script() {
@@ -35,11 +41,6 @@ export class ScriptDependentElement extends HTMLElement {
 	}
 
 	connectedCallback() {
-		if (Object.hasOwn(this, 'script')) {
-			const value = this.script;
-			delete this.script;
-			this.script = value;
-		}
 		this._connected = true;
 		this._begin();
 	}
