@@ -11,6 +11,16 @@ export default [
 			'demo/**',
 			'test/types.ts',
 			'test/define-types.ts',
+			'_site/**',
 		],
+	},
+	{
+		files: ['scripts/build-examples.js', 'scripts/build-pages.js'],
+		rules: {
+			'import-x/no-extraneous-dependencies': [
+				'error',
+				{ devDependencies: true },
+			],
+		},
 	},
 ];

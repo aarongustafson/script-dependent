@@ -11,10 +11,10 @@ export async function initialize(element, { signal }) {
 		signal.addEventListener('abort', aborted, { once: true });
 		if (signal.aborted) aborted();
 	});
-	const field = element.closest('.demo').querySelector('textarea');
+	const field = element.previousElementSibling;
 	const button = element.querySelector('button');
 	const output = element.querySelector('output');
-	if (!field || !button || !output)
+	if (field?.localName !== 'textarea' || !button || !output)
 		throw new Error('The word counter needs a field, button and output.');
 	button.addEventListener(
 		'click',

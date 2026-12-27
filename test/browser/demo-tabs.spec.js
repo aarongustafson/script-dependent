@@ -57,10 +57,10 @@ test('presentation changes preserve pending readiness, live nodes, and entered t
 		});
 	});
 	const initializer = await readFile(
-		new URL('../../demo/word-count.js', import.meta.url),
+		new URL('../../examples/word-count.js', import.meta.url),
 		'utf8',
 	);
-	await page.route('**/demo/word-count.js', (route) =>
+	await page.route('**/examples/assets/word-count.js', (route) =>
 		route.fulfill({
 			contentType: 'text/javascript',
 			body: `${initializer.replace('export async function initialize', 'async function initializeCounter')}

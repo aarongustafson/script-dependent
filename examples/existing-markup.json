@@ -1,0 +1,33 @@
+{
+	"id": "existing-markup",
+	"title": "Existing markup",
+	"description": "existing-markup/description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Existing markup code 1",
+		"live": "Live example"
+	},
+	"live": {
+		"html": "existing-markup/example.html",
+		"behavior": {
+			"file": "existing-markup/behavior.js",
+			"export": "mount"
+		}
+	},
+	"sources": [
+		{ "file": "content/registration.html", "language": "html" },
+		{
+			"file": "existing-markup/example.html",
+			"language": "html"
+		},
+		{
+			"file": "word-count.js",
+			"language": "javascript"
+		},
+		{
+			"file": "existing-markup/behavior.js",
+			"language": "javascript"
+		}
+	]
+}

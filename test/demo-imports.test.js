@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, it } from 'vitest';
+import { format } from 'prettier';
 
 it('shows copyable module-script wrappers around the CDN registration code', async () => {
 	for (const file of ['esm.html', 'unpkg.html']) {
@@ -13,8 +14,8 @@ it('shows copyable module-script wrappers around the CDN registration code', asy
 			`${file}: include the native module wrapper`,
 		).not.toBeNull();
 		const actual = template.content.querySelector('script[type="module"]');
-		expect(displayed[1].replace(/\s+/g, ' ').trim()).toBe(
-			actual.textContent.replace(/\s+/g, ' ').trim(),
+		expect(await format(displayed[1], { parser: 'babel' })).toBe(
+			await format(actual.textContent, { parser: 'babel' }),
 		);
 	}
 });

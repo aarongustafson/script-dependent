@@ -1,0 +1,4 @@
+script-dependent:not([hidden]) {
+	display: block;
+	margin-block-start: 1rem;
+}

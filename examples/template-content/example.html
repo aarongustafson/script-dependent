@@ -1,0 +1,18 @@
+<label for="template-text">Another draft</label>
+<textarea id="template-text" rows="3">Template content starts inert.</textarea>
+<script-dependent
+	id="templated"
+	script="../examples/assets/word-count.js"
+	hidden=""
+>
+	<template>
+		<button type="button">Count words</button>
+		<p>
+			Words:
+			<output aria-live="polite">0</output>
+		</p>
+	</template>
+</script-dependent>
+<p id="templated-status" role="status">
+	The template counter is loading; your draft is available.
+</p>

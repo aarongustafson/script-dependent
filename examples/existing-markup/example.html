@@ -1,0 +1,13 @@
+<label for="existing-text">Your draft</label>
+<textarea id="existing-text" rows="3">Start with a few words.</textarea>
+<script-dependent
+	id="existing"
+	script="../examples/assets/word-count.js"
+	hidden=""
+>
+	<button type="button">Count words</button>
+	<p>Words: <output aria-live="polite">0</output></p>
+</script-dependent>
+<p id="existing-status" role="status">
+	You can edit the draft while the counter loads.
+</p>

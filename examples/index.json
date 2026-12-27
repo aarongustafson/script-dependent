@@ -1,0 +1,72 @@
+{
+	"schemaVersion": 1,
+	"repository": "aarongustafson/script-dependent",
+	"component": {
+		"package": "@aarongustafson/script-dependent",
+		"tagName": "script-dependent",
+		"registrationExport": "./define.js"
+	},
+	"publicFiles": [
+		"script-dependent.js",
+		"define.js",
+		"index.js",
+		"custom-elements.json",
+		"README.md"
+	],
+	"styles": ["styles.css"],
+	"assets": [
+		{
+			"file": "word-count.js",
+			"output": "examples/assets/word-count.js"
+		},
+		{
+			"file": "failure.js",
+			"output": "examples/assets/failure.js"
+		}
+	],
+	"pages": [
+		{
+			"output": "demo/index.html",
+			"title": "<script-dependent> demo",
+			"eyebrow": "Web component / Examples",
+			"introduction": "content/index-introduction.html",
+			"registration": "content/register-local.html",
+			"notice": "content/index-notice.html",
+			"sections": [
+				{
+					"example": "existing-markup.json"
+				},
+				{
+					"example": "template-content.json"
+				},
+				{
+					"example": "failure-recovery.json"
+				}
+			]
+		},
+		{
+			"output": "demo/esm.html",
+			"title": "script-dependent via esm.sh",
+			"eyebrow": "Web component / esm.sh",
+			"introduction": "content/esm-introduction.html",
+			"registration": "class-registration/registration.html",
+			"sections": [
+				{
+					"example": "class-registration.json"
+				}
+			]
+		},
+		{
+			"output": "demo/unpkg.html",
+			"title": "script-dependent via unpkg",
+			"eyebrow": "Web component / unpkg",
+			"introduction": "content/unpkg-introduction.html",
+			"registration": "helper-registration/registration.html",
+			"sections": [
+				{
+					"example": "helper-registration.json"
+				}
+			]
+		}
+	]
+}

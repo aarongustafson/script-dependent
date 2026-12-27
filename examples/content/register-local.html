@@ -1,0 +1,11 @@
+<script type="module">
+	try {
+		await import('../define.js');
+	} catch (error) {
+		console.error('The component could not load.', error);
+		const status = document.getElementById('component-status');
+		status.textContent =
+			'The component could not load. Your text fields remain available.';
+		status.hidden = false;
+	}
+</script>
