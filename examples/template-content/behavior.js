@@ -1,6 +1,6 @@
 export function mount(root) {
-	const gate = root.querySelector('script-dependent');
-	const status = root.querySelector('[role="status"]');
+	const gate = root.querySelector('#templated');
+	const status = root.querySelector('#templated-status');
 	const update = () => {
 		if (gate.state === 'ready')
 			status.textContent = 'The word counter is ready.';

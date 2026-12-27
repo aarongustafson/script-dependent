@@ -57,6 +57,37 @@ test('the copied existing-markup example counts words without a demo wrapper', a
 	await expect(page.locator('output')).toHaveText('4');
 });
 
+test('two copied counter snippets target their own drafts and feedback', async ({
+	page,
+}) => {
+	await serveDemo(page);
+	await page.goto('http://code-demo.test/demo/index.html');
+	const markup = (
+		await page
+			.locator('#existing-markup pre code, #template-content pre code')
+			.allTextContents()
+	).join('\n');
+	await page.route('**/demo/two-counters.html', (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: `<!doctype html><html lang="en"><title>Two copied counters</title><body>${markup}</body></html>`,
+		}),
+	);
+	await page.goto('http://code-demo.test/demo/two-counters.html');
+	await expect(page.locator('#existing-status')).toHaveText(
+		'The word counter is ready.',
+	);
+	await expect(page.locator('#templated-status')).toHaveText(
+		'The word counter is ready.',
+	);
+	await page.locator('#existing-text').fill('Two words');
+	await page.locator('#template-text').fill('This draft has five words');
+	await page.locator('#existing button').click();
+	await page.locator('#templated button').click();
+	await expect(page.locator('#existing output')).toHaveText('2');
+	await expect(page.locator('#templated output')).toHaveText('5');
+});
+
 test('late mounts synchronize failure and cleanup prevents stale retry handlers', async ({
 	page,
 }) => {

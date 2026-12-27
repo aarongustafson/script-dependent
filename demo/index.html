@@ -103,7 +103,9 @@
 				<p>
 					The button and output already exist. They become available
 					only after the module has attached their behavior. The field
-					stays outside the gate.
+					stays outside the gate. This initializer uses the textarea
+					immediately before the wrapper, so each counter reads its
+					own draft.
 				</p>
 
 				<div class="code-demo-pair">
@@ -149,10 +151,10 @@
     signal.addEventListener('abort', aborted, { once: true });
     if (signal.aborted) aborted();
   });
-  const field = element.parentElement.querySelector('textarea');
+  const field = element.previousElementSibling;
   const button = element.querySelector('button');
   const output = element.querySelector('output');
-  if (!field || !button || !output)
+  if (field?.localName !== 'textarea' || !button || !output)
     throw new Error('The word counter needs a field, button and output.');
   button.addEventListener(
     'click',
@@ -167,8 +169,8 @@
 
 &lt;script type="module"&gt;
 <mark>export function mount(root) {
-  const gate = root.querySelector('script-dependent');
-  const status = root.querySelector('[role=&quot;status&quot;]');
+  const gate = root.querySelector('#existing');
+  const status = root.querySelector('#existing-status');
   const update = () =&gt; {
     if (gate.state === 'ready')
       status.textContent = 'The word counter is ready.';
@@ -266,10 +268,10 @@ Start with a few words.</textarea>
     signal.addEventListener('abort', aborted, { once: true });
     if (signal.aborted) aborted();
   });
-  const field = element.parentElement.querySelector('textarea');
+  const field = element.previousElementSibling;
   const button = element.querySelector('button');
   const output = element.querySelector('output');
-  if (!field || !button || !output)
+  if (field?.localName !== 'textarea' || !button || !output)
     throw new Error('The word counter needs a field, button and output.');
   button.addEventListener(
     'click',
@@ -284,8 +286,8 @@ Start with a few words.</textarea>
 
 &lt;script type="module"&gt;
 <mark>export function mount(root) {
-  const gate = root.querySelector('script-dependent');
-  const status = root.querySelector('[role=&quot;status&quot;]');
+  const gate = root.querySelector('#templated');
+  const status = root.querySelector('#templated-status');
   const update = () =&gt; {
     if (gate.state === 'ready')
       status.textContent = 'The word counter is ready.';

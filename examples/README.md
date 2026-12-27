@@ -23,8 +23,9 @@ example and opens that live panel before native fragment navigation.
 The compiler stages the shared initializers under `examples/assets/`.
 Authored `script` URLs resolve relative to the generated demo document, not the
 metadata file. Keep asset declarations, displayed code, and package files aligned.
-The word counter uses the gate’s parent container to find the adjacent field,
-so a copied example works without a demo-only CSS class.
+The word counter uses the textarea immediately before its gate, so copied
+examples work together without demo-only wrappers. Feedback modules select
+their authored gate and status IDs, including when mounting from `document`.
 
 The recovery example is excluded from standalone Storybook use because it
 references another example’s field. CDN examples are excluded because they own
