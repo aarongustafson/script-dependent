@@ -1,0 +1,22 @@
+<p id="component-status" role="status" hidden></p>
+<section id="readiness-overview">
+	<h2>Readiness, not just downloading</h2>
+	<p>
+		Give the wrapper a <code>script</code> URL and author it with
+		<code>hidden</code>. If the module exports
+		<code>initialize(element, { signal })</code>, the wrapper waits for it.
+		Without that export, successful module evaluation is enough.
+	</p>
+	<p>
+		These word counters wait briefly to make loading visible. The text
+		fields stay usable throughout. Both successful examples use the
+		<a href="../examples/assets/word-count.js">same initializer</a>, but
+		each gets its own setup.
+	</p>
+	<noscript
+		><p>
+			The word counter needs JavaScript. You can still write and edit the
+			text below.
+		</p></noscript
+	>
+</section>

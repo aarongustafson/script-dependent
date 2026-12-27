@@ -1,0 +1,29 @@
+{
+	"id": "helper-registration",
+	"title": "Import and call the registration helper",
+	"description": "helper-registration/description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Import and call the registration helper code 1",
+		"live": "Live example"
+	},
+	"live": {
+		"html": "helper-registration/example.html"
+	},
+	"sources": [
+		{
+			"file": "helper-registration/registration.html",
+			"language": "html"
+		},
+		{
+			"file": "helper-registration/example.html",
+			"language": "html"
+		},
+		{
+			"file": "word-count.js",
+			"language": "javascript"
+		}
+	],
+	"storybook": false
+}

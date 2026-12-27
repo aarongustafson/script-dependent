@@ -1,0 +1,243 @@
+{
+	"schemaVersion": 1,
+	"repository": "aarongustafson/script-dependent",
+	"component": {
+		"package": "@aarongustafson/script-dependent",
+		"tagName": "script-dependent",
+		"registrationExport": "./define.js",
+		"version": "1.1.1"
+	},
+	"styles": "script-dependent {\n\tdisplay: block;\n\tmargin-block-start: 1rem;\n}\n",
+	"publicFiles": [
+		"script-dependent.js",
+		"define.js",
+		"index.js",
+		"custom-elements.json",
+		"README.md"
+	],
+	"examples": [
+		{
+			"id": "existing-markup",
+			"title": "Existing markup",
+			"description": "<p>\n\tThe button and output already exist. They become available only after the\n\tmodule has attached their behavior. The field stays outside the gate.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Existing markup code 1",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "existing-markup/example.html",
+				"behavior": {
+					"file": "existing-markup/behavior.js",
+					"export": "mount"
+				}
+			},
+			"sources": [
+				{
+					"file": "content/registration.html",
+					"language": "html",
+					"code": "<script type=\"module\" src=\"../define.js\"></script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "existing-markup/example.html",
+					"language": "html",
+					"code": "<label for=\"existing-text\">Your draft</label>\n<textarea id=\"existing-text\" rows=\"3\">Start with a few words.</textarea>\n<script-dependent\n  id=\"existing\"\n  script=\"../examples/assets/word-count.js\"\n  hidden=\"\"\n>\n  <button type=\"button\">Count words</button>\n  <p>Words: <output aria-live=\"polite\">0</output></p>\n</script-dependent>\n<p id=\"existing-status\" role=\"status\">\n  You can edit the draft while the counter loads.\n</p>",
+					"marked": "&lt;label for=&quot;existing-text&quot;&gt;Your draft&lt;/label&gt;\n&lt;textarea id=&quot;existing-text&quot; rows=&quot;3&quot;&gt;Start with a few words.&lt;/textarea&gt;\n<mark>&lt;script-dependent\n  id=&quot;existing&quot;\n  script=&quot;../examples/assets/word-count.js&quot;\n  hidden=&quot;&quot;\n&gt;</mark>\n  &lt;button type=&quot;button&quot;&gt;Count words&lt;/button&gt;\n  &lt;p&gt;Words: &lt;output aria-live=&quot;polite&quot;&gt;0&lt;/output&gt;&lt;/p&gt;\n<mark>&lt;/script-dependent&gt;</mark>\n&lt;p id=&quot;existing-status&quot; role=&quot;status&quot;&gt;\n  You can edit the draft while the counter loads.\n&lt;/p&gt;"
+				},
+				{
+					"file": "word-count.js",
+					"language": "javascript",
+					"code": "export async function initialize(element, { signal }) {\n  await new Promise((resolve, reject) => {\n    const aborted = () => {\n      clearTimeout(timer);\n      reject(signal.reason);\n    };\n    const timer = setTimeout(() => {\n      signal.removeEventListener('abort', aborted);\n      resolve();\n    }, 600);\n    signal.addEventListener('abort', aborted, { once: true });\n    if (signal.aborted) aborted();\n  });\n  const field = element.parentElement.querySelector('textarea');\n  const button = element.querySelector('button');\n  const output = element.querySelector('output');\n  if (!field || !button || !output)\n    throw new Error('The word counter needs a field, button and output.');\n  button.addEventListener(\n    'click',\n    () => {\n      const text = field.value.trim();\n      output.value = String(text ? text.split(/\\s+/u).length : 0);\n    },\n    { signal },\n  );\n}",
+					"marked": "<mark>export async function initialize(element, { signal }) {\n  await new Promise((resolve, reject) =&gt; {\n    const aborted = () =&gt; {\n      clearTimeout(timer);\n      reject(signal.reason);\n    };\n    const timer = setTimeout(() =&gt; {\n      signal.removeEventListener('abort', aborted);\n      resolve();\n    }, 600);\n    signal.addEventListener('abort', aborted, { once: true });\n    if (signal.aborted) aborted();\n  });\n  const field = element.parentElement.querySelector('textarea');\n  const button = element.querySelector('button');\n  const output = element.querySelector('output');\n  if (!field || !button || !output)\n    throw new Error('The word counter needs a field, button and output.');\n  button.addEventListener(\n    'click',\n    () =&gt; {\n      const text = field.value.trim();\n      output.value = String(text ? text.split(/\\s+/u).length : 0);\n    },\n    { signal },\n  );\n}</mark>"
+				},
+				{
+					"file": "existing-markup/behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const gate = root.querySelector('script-dependent');\n  const status = root.querySelector('[role=\"status\"]');\n  const update = () => {\n    if (gate.state === 'ready')\n      status.textContent = 'The word counter is ready.';\n    else if (gate.state === 'error')\n      status.textContent =\n        'The enhancement could not start. The ordinary text field is still available.';\n  };\n  gate.addEventListener('script-dependent:ready', update);\n  gate.addEventListener('script-dependent:error', update);\n  update();\n  return () => {\n    gate.removeEventListener('script-dependent:ready', update);\n    gate.removeEventListener('script-dependent:error', update);\n  };\n}",
+					"marked": "<mark>export function mount(root) {\n  const gate = root.querySelector('script-dependent');\n  const status = root.querySelector('[role=&quot;status&quot;]');\n  const update = () =&gt; {\n    if (gate.state === 'ready')\n      status.textContent = 'The word counter is ready.';\n    else if (gate.state === 'error')\n      status.textContent =\n        'The enhancement could not start. The ordinary text field is still available.';\n  };\n  gate.addEventListener('script-dependent:ready', update);\n  gate.addEventListener('script-dependent:error', update);\n  update();\n  return () =&gt; {\n    gate.removeEventListener('script-dependent:ready', update);\n    gate.removeEventListener('script-dependent:error', update);\n  };\n}</mark>"
+				}
+			],
+			"html": "<label for=\"existing-text\">Your draft</label>\n<textarea id=\"existing-text\" rows=\"3\">Start with a few words.</textarea>\n<script-dependent\n\tid=\"existing\"\n\tscript=\"../examples/assets/word-count.js\"\n\thidden=\"\"\n>\n\t<button type=\"button\">Count words</button>\n\t<p>Words: <output aria-live=\"polite\">0</output></p>\n</script-dependent>\n<p id=\"existing-status\" role=\"status\">\n\tYou can edit the draft while the counter loads.\n</p>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst gate = root.querySelector('script-dependent');\n\tconst status = root.querySelector('[role=\"status\"]');\n\tconst update = () => {\n\t\tif (gate.state === 'ready')\n\t\t\tstatus.textContent = 'The word counter is ready.';\n\t\telse if (gate.state === 'error')\n\t\t\tstatus.textContent =\n\t\t\t\t'The enhancement could not start. The ordinary text field is still available.';\n\t};\n\tgate.addEventListener('script-dependent:ready', update);\n\tgate.addEventListener('script-dependent:error', update);\n\tupdate();\n\treturn () => {\n\t\tgate.removeEventListener('script-dependent:ready', update);\n\t\tgate.removeEventListener('script-dependent:error', update);\n\t};\n}\n",
+			"behaviorPath": "../examples/./existing-markup/behavior.js"
+		},
+		{
+			"id": "template-content",
+			"title": "Inert template content",
+			"description": "<p>\n\tA single direct-child <code>template</code> keeps enhancement-only markup\n\tinert. After module evaluation, the wrapper instantiates it once and passes\n\tthe resulting content to the initializer.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Inert template content code 2",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "template-content/example.html",
+				"behavior": {
+					"file": "template-content/behavior.js",
+					"export": "mount"
+				}
+			},
+			"sources": [
+				{
+					"file": "content/registration.html",
+					"language": "html",
+					"code": "<script type=\"module\" src=\"../define.js\"></script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "template-content/example.html",
+					"language": "html",
+					"code": "<label for=\"template-text\">Another draft</label>\n<textarea id=\"template-text\" rows=\"3\">Template content starts inert.</textarea>\n<script-dependent\n  id=\"templated\"\n  script=\"../examples/assets/word-count.js\"\n  hidden=\"\"\n>\n  <template>\n    <button type=\"button\">Count words</button>\n    <p>\n      Words:\n      <output aria-live=\"polite\">0</output>\n    </p>\n  </template>\n</script-dependent>\n<p id=\"templated-status\" role=\"status\">\n  The template counter is loading; your draft is available.\n</p>",
+					"marked": "&lt;label for=&quot;template-text&quot;&gt;Another draft&lt;/label&gt;\n&lt;textarea id=&quot;template-text&quot; rows=&quot;3&quot;&gt;Template content starts inert.&lt;/textarea&gt;\n<mark>&lt;script-dependent\n  id=&quot;templated&quot;\n  script=&quot;../examples/assets/word-count.js&quot;\n  hidden=&quot;&quot;\n&gt;</mark>\n  &lt;template&gt;\n    &lt;button type=&quot;button&quot;&gt;Count words&lt;/button&gt;\n    &lt;p&gt;\n      Words:\n      &lt;output aria-live=&quot;polite&quot;&gt;0&lt;/output&gt;\n    &lt;/p&gt;\n  &lt;/template&gt;\n<mark>&lt;/script-dependent&gt;</mark>\n&lt;p id=&quot;templated-status&quot; role=&quot;status&quot;&gt;\n  The template counter is loading; your draft is available.\n&lt;/p&gt;"
+				},
+				{
+					"file": "word-count.js",
+					"language": "javascript",
+					"code": "export async function initialize(element, { signal }) {\n  await new Promise((resolve, reject) => {\n    const aborted = () => {\n      clearTimeout(timer);\n      reject(signal.reason);\n    };\n    const timer = setTimeout(() => {\n      signal.removeEventListener('abort', aborted);\n      resolve();\n    }, 600);\n    signal.addEventListener('abort', aborted, { once: true });\n    if (signal.aborted) aborted();\n  });\n  const field = element.parentElement.querySelector('textarea');\n  const button = element.querySelector('button');\n  const output = element.querySelector('output');\n  if (!field || !button || !output)\n    throw new Error('The word counter needs a field, button and output.');\n  button.addEventListener(\n    'click',\n    () => {\n      const text = field.value.trim();\n      output.value = String(text ? text.split(/\\s+/u).length : 0);\n    },\n    { signal },\n  );\n}",
+					"marked": "<mark>export async function initialize(element, { signal }) {\n  await new Promise((resolve, reject) =&gt; {\n    const aborted = () =&gt; {\n      clearTimeout(timer);\n      reject(signal.reason);\n    };\n    const timer = setTimeout(() =&gt; {\n      signal.removeEventListener('abort', aborted);\n      resolve();\n    }, 600);\n    signal.addEventListener('abort', aborted, { once: true });\n    if (signal.aborted) aborted();\n  });\n  const field = element.parentElement.querySelector('textarea');\n  const button = element.querySelector('button');\n  const output = element.querySelector('output');\n  if (!field || !button || !output)\n    throw new Error('The word counter needs a field, button and output.');\n  button.addEventListener(\n    'click',\n    () =&gt; {\n      const text = field.value.trim();\n      output.value = String(text ? text.split(/\\s+/u).length : 0);\n    },\n    { signal },\n  );\n}</mark>"
+				},
+				{
+					"file": "template-content/behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const gate = root.querySelector('script-dependent');\n  const status = root.querySelector('[role=\"status\"]');\n  const update = () => {\n    if (gate.state === 'ready')\n      status.textContent = 'The word counter is ready.';\n    else if (gate.state === 'error')\n      status.textContent =\n        'The enhancement could not start. The ordinary text field is still available.';\n  };\n  gate.addEventListener('script-dependent:ready', update);\n  gate.addEventListener('script-dependent:error', update);\n  update();\n  return () => {\n    gate.removeEventListener('script-dependent:ready', update);\n    gate.removeEventListener('script-dependent:error', update);\n  };\n}",
+					"marked": "<mark>export function mount(root) {\n  const gate = root.querySelector('script-dependent');\n  const status = root.querySelector('[role=&quot;status&quot;]');\n  const update = () =&gt; {\n    if (gate.state === 'ready')\n      status.textContent = 'The word counter is ready.';\n    else if (gate.state === 'error')\n      status.textContent =\n        'The enhancement could not start. The ordinary text field is still available.';\n  };\n  gate.addEventListener('script-dependent:ready', update);\n  gate.addEventListener('script-dependent:error', update);\n  update();\n  return () =&gt; {\n    gate.removeEventListener('script-dependent:ready', update);\n    gate.removeEventListener('script-dependent:error', update);\n  };\n}</mark>"
+				}
+			],
+			"html": "<label for=\"template-text\">Another draft</label>\n<textarea id=\"template-text\" rows=\"3\">Template content starts inert.</textarea>\n<script-dependent\n\tid=\"templated\"\n\tscript=\"../examples/assets/word-count.js\"\n\thidden=\"\"\n>\n\t<template>\n\t\t<button type=\"button\">Count words</button>\n\t\t<p>\n\t\t\tWords:\n\t\t\t<output aria-live=\"polite\">0</output>\n\t\t</p>\n\t</template>\n</script-dependent>\n<p id=\"templated-status\" role=\"status\">\n\tThe template counter is loading; your draft is available.\n</p>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst gate = root.querySelector('script-dependent');\n\tconst status = root.querySelector('[role=\"status\"]');\n\tconst update = () => {\n\t\tif (gate.state === 'ready')\n\t\t\tstatus.textContent = 'The word counter is ready.';\n\t\telse if (gate.state === 'error')\n\t\t\tstatus.textContent =\n\t\t\t\t'The enhancement could not start. The ordinary text field is still available.';\n\t};\n\tgate.addEventListener('script-dependent:ready', update);\n\tgate.addEventListener('script-dependent:error', update);\n\tupdate();\n\treturn () => {\n\t\tgate.removeEventListener('script-dependent:ready', update);\n\t\tgate.removeEventListener('script-dependent:error', update);\n\t};\n}\n",
+			"behaviorPath": "../examples/./template-content/behavior.js"
+		},
+		{
+			"id": "failure-recovery",
+			"title": "Failure and recovery",
+			"description": "<p>\n\tThis initializer deliberately rejects. The unavailable button stays hidden,\n\tand the ordinary link remains usable.\n\t<code>retry()</code> starts another attempt; this example will fail again\n\trather than pretend to recover.\n</p>\n<p>\n\tThe status paragraph and hidden retry button are authored in the HTML,\n\toutside the gate. The\n\t<a href=\"../examples/failure-recovery/behavior.js\">demo JavaScript</a>\n\treplaces the paragraph’s text and reveals the retry button when it receives\n\t<code>script-dependent:error</code>. The component emits the event; it\n\tdoesn’t create messages or recovery controls.\n</p>\n",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Failure and recovery code 3",
+				"live": "Live example"
+			},
+			"live": {
+				"html": "failure-recovery/example.html",
+				"behavior": {
+					"file": "failure-recovery/behavior.js",
+					"export": "mount"
+				}
+			},
+			"sources": [
+				{
+					"file": "content/registration.html",
+					"language": "html",
+					"code": "<script type=\"module\" src=\"../define.js\"></script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "failure-recovery/example.html",
+					"language": "html",
+					"code": "<script-dependent id=\"failure\" script=\"../examples/assets/failure.js\" hidden=\"\">\n  <button type=\"button\">Open enhanced editor</button>\n</script-dependent>\n<p>\n  <a href=\"#existing-text\">Use the ordinary text field</a>\n</p>\n<p id=\"failure-status\" role=\"status\">\n  The ordinary text field is always available.\n</p>\n<button id=\"retry\" type=\"button\" hidden=\"\">Try again</button>",
+					"marked": "<mark>&lt;script-dependent id=&quot;failure&quot; script=&quot;../examples/assets/failure.js&quot; hidden=&quot;&quot;&gt;</mark>\n  &lt;button type=&quot;button&quot;&gt;Open enhanced editor&lt;/button&gt;\n<mark>&lt;/script-dependent&gt;</mark>\n&lt;p&gt;\n  &lt;a href=&quot;#existing-text&quot;&gt;Use the ordinary text field&lt;/a&gt;\n&lt;/p&gt;\n&lt;p id=&quot;failure-status&quot; role=&quot;status&quot;&gt;\n  The ordinary text field is always available.\n&lt;/p&gt;\n&lt;button id=&quot;retry&quot; type=&quot;button&quot; hidden=&quot;&quot;&gt;Try again&lt;/button&gt;"
+				},
+				{
+					"file": "failure.js",
+					"language": "javascript",
+					"code": "export function initialize() {\n  throw new Error('This demo deliberately fails initialization.');\n}",
+					"marked": "<mark>export function initialize() {\n  throw new Error('This demo deliberately fails initialization.');\n}</mark>"
+				},
+				{
+					"file": "failure-recovery/behavior.js",
+					"language": "javascript",
+					"code": "export function mount(root) {\n  const gate = root.querySelector('#failure');\n  const status = root.querySelector('#failure-status');\n  const retry = root.querySelector('#retry');\n  const recovery = root.querySelector('a[href=\"#existing-text\"]');\n  const update = () => {\n    if (gate.state === 'error') {\n      status.textContent =\n        'The enhancement could not start. The ordinary text field is still available.';\n      retry.hidden = false;\n    }\n  };\n  const tryAgain = () => gate.retry();\n  const showField = () => {\n    const field = (root.ownerDocument || root).getElementById(\n      'existing-text',\n    );\n    const tabs = field?.closest('tabbed-interface[data-demo-tabs]');\n    if (tabs?.layout === 'tabs') tabs.activeIndex = 1;\n  };\n  gate.addEventListener('script-dependent:error', update);\n  retry.addEventListener('click', tryAgain);\n  recovery.addEventListener('click', showField);\n  update();\n  return () => {\n    gate.removeEventListener('script-dependent:error', update);\n    retry.removeEventListener('click', tryAgain);\n    recovery.removeEventListener('click', showField);\n  };\n}",
+					"marked": "<mark>export function mount(root) {\n  const gate = root.querySelector('#failure');\n  const status = root.querySelector('#failure-status');\n  const retry = root.querySelector('#retry');\n  const recovery = root.querySelector('a[href=&quot;#existing-text&quot;]');\n  const update = () =&gt; {\n    if (gate.state === 'error') {\n      status.textContent =\n        'The enhancement could not start. The ordinary text field is still available.';\n      retry.hidden = false;\n    }\n  };\n  const tryAgain = () =&gt; gate.retry();\n  const showField = () =&gt; {\n    const field = (root.ownerDocument || root).getElementById(\n      'existing-text',\n    );\n    const tabs = field?.closest('tabbed-interface[data-demo-tabs]');\n    if (tabs?.layout === 'tabs') tabs.activeIndex = 1;\n  };\n  gate.addEventListener('script-dependent:error', update);\n  retry.addEventListener('click', tryAgain);\n  recovery.addEventListener('click', showField);\n  update();\n  return () =&gt; {\n    gate.removeEventListener('script-dependent:error', update);\n    retry.removeEventListener('click', tryAgain);\n    recovery.removeEventListener('click', showField);\n  };\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"html": "<script-dependent id=\"failure\" script=\"../examples/assets/failure.js\" hidden=\"\">\n\t<button type=\"button\">Open enhanced editor</button>\n</script-dependent>\n<p>\n\t<a href=\"#existing-text\">Use the ordinary text field</a>\n</p>\n<p id=\"failure-status\" role=\"status\">\n\tThe ordinary text field is always available.\n</p>\n<button id=\"retry\" type=\"button\" hidden=\"\">Try again</button>\n",
+			"styles": "",
+			"behavior": "export function mount(root) {\n\tconst gate = root.querySelector('#failure');\n\tconst status = root.querySelector('#failure-status');\n\tconst retry = root.querySelector('#retry');\n\tconst recovery = root.querySelector('a[href=\"#existing-text\"]');\n\tconst update = () => {\n\t\tif (gate.state === 'error') {\n\t\t\tstatus.textContent =\n\t\t\t\t'The enhancement could not start. The ordinary text field is still available.';\n\t\t\tretry.hidden = false;\n\t\t}\n\t};\n\tconst tryAgain = () => gate.retry();\n\tconst showField = () => {\n\t\tconst field = (root.ownerDocument || root).getElementById(\n\t\t\t'existing-text',\n\t\t);\n\t\tconst tabs = field?.closest('tabbed-interface[data-demo-tabs]');\n\t\tif (tabs?.layout === 'tabs') tabs.activeIndex = 1;\n\t};\n\tgate.addEventListener('script-dependent:error', update);\n\tretry.addEventListener('click', tryAgain);\n\trecovery.addEventListener('click', showField);\n\tupdate();\n\treturn () => {\n\t\tgate.removeEventListener('script-dependent:error', update);\n\t\tretry.removeEventListener('click', tryAgain);\n\t\trecovery.removeEventListener('click', showField);\n\t};\n}\n",
+			"behaviorPath": "../examples/./failure-recovery/behavior.js"
+		},
+		{
+			"id": "class-registration",
+			"title": "Import and register the class",
+			"description": "",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Import and register the class code 1",
+				"live": "Live example"
+			},
+			"live": { "html": "class-registration/example.html" },
+			"sources": [
+				{
+					"file": "class-registration/registration.html",
+					"language": "html",
+					"code": "<script type=\"module\">\n  import { ScriptDependentElement } from 'https://esm.sh/@aarongustafson/script-dependent@1.1.1/script-dependent.js?bundle&target=es2022';\n\n  if (!customElements.get('script-dependent')) {\n    customElements.define('script-dependent', ScriptDependentElement);\n  }\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { ScriptDependentElement } from 'https://esm.sh/@aarongustafson/script-dependent@1.1.1/script-dependent.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('script-dependent')) {\n    customElements.define('script-dependent', ScriptDependentElement);\n  }\n&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "class-registration/example.html",
+					"language": "html",
+					"code": "<label for=\"draft\">Your draft</label>\n<textarea id=\"draft\" rows=\"3\">Count words after the module is ready.</textarea>\n<script-dependent script=\"../examples/assets/word-count.js\" hidden=\"\">\n  <button type=\"button\">Count words</button>\n  <p>Words: <output aria-live=\"polite\">0</output></p>\n</script-dependent>",
+					"marked": "&lt;label for=&quot;draft&quot;&gt;Your draft&lt;/label&gt;\n&lt;textarea id=&quot;draft&quot; rows=&quot;3&quot;&gt;Count words after the module is ready.&lt;/textarea&gt;\n<mark>&lt;script-dependent script=&quot;../examples/assets/word-count.js&quot; hidden=&quot;&quot;&gt;</mark>\n  &lt;button type=&quot;button&quot;&gt;Count words&lt;/button&gt;\n  &lt;p&gt;Words: &lt;output aria-live=&quot;polite&quot;&gt;0&lt;/output&gt;&lt;/p&gt;\n<mark>&lt;/script-dependent&gt;</mark>"
+				},
+				{
+					"file": "word-count.js",
+					"language": "javascript",
+					"code": "export async function initialize(element, { signal }) {\n  await new Promise((resolve, reject) => {\n    const aborted = () => {\n      clearTimeout(timer);\n      reject(signal.reason);\n    };\n    const timer = setTimeout(() => {\n      signal.removeEventListener('abort', aborted);\n      resolve();\n    }, 600);\n    signal.addEventListener('abort', aborted, { once: true });\n    if (signal.aborted) aborted();\n  });\n  const field = element.parentElement.querySelector('textarea');\n  const button = element.querySelector('button');\n  const output = element.querySelector('output');\n  if (!field || !button || !output)\n    throw new Error('The word counter needs a field, button and output.');\n  button.addEventListener(\n    'click',\n    () => {\n      const text = field.value.trim();\n      output.value = String(text ? text.split(/\\s+/u).length : 0);\n    },\n    { signal },\n  );\n}",
+					"marked": "<mark>export async function initialize(element, { signal }) {\n  await new Promise((resolve, reject) =&gt; {\n    const aborted = () =&gt; {\n      clearTimeout(timer);\n      reject(signal.reason);\n    };\n    const timer = setTimeout(() =&gt; {\n      signal.removeEventListener('abort', aborted);\n      resolve();\n    }, 600);\n    signal.addEventListener('abort', aborted, { once: true });\n    if (signal.aborted) aborted();\n  });\n  const field = element.parentElement.querySelector('textarea');\n  const button = element.querySelector('button');\n  const output = element.querySelector('output');\n  if (!field || !button || !output)\n    throw new Error('The word counter needs a field, button and output.');\n  button.addEventListener(\n    'click',\n    () =&gt; {\n      const text = field.value.trim();\n      output.value = String(text ? text.split(/\\s+/u).length : 0);\n    },\n    { signal },\n  );\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"html": "<label for=\"draft\">Your draft</label>\n<textarea id=\"draft\" rows=\"3\">Count words after the module is ready.</textarea>\n<script-dependent script=\"../examples/assets/word-count.js\" hidden=\"\">\n\t<button type=\"button\">Count words</button>\n\t<p>Words: <output aria-live=\"polite\">0</output></p>\n</script-dependent>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		},
+		{
+			"id": "helper-registration",
+			"title": "Import and call the registration helper",
+			"description": "",
+			"lang": "en",
+			"dir": "ltr",
+			"labels": {
+				"code": "Import and call the registration helper code 1",
+				"live": "Live example"
+			},
+			"live": { "html": "helper-registration/example.html" },
+			"sources": [
+				{
+					"file": "helper-registration/registration.html",
+					"language": "html",
+					"code": "<script type=\"module\">\n  import { defineScriptDependent } from 'https://unpkg.com/@aarongustafson/script-dependent@latest/define.js?module';\n\n  defineScriptDependent();\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { defineScriptDependent } from 'https://unpkg.com/@aarongustafson/script-dependent@latest/define.js?module';\n\n  defineScriptDependent();\n&lt;/script&gt;</mark>"
+				},
+				{
+					"file": "helper-registration/example.html",
+					"language": "html",
+					"code": "<label for=\"draft\">Your draft</label>\n<textarea id=\"draft\" rows=\"3\">Count words after the module is ready.</textarea>\n<script-dependent script=\"../examples/assets/word-count.js\" hidden=\"\">\n  <button type=\"button\">Count words</button>\n  <p>Words: <output aria-live=\"polite\">0</output></p>\n</script-dependent>",
+					"marked": "&lt;label for=&quot;draft&quot;&gt;Your draft&lt;/label&gt;\n&lt;textarea id=&quot;draft&quot; rows=&quot;3&quot;&gt;Count words after the module is ready.&lt;/textarea&gt;\n<mark>&lt;script-dependent script=&quot;../examples/assets/word-count.js&quot; hidden=&quot;&quot;&gt;</mark>\n  &lt;button type=&quot;button&quot;&gt;Count words&lt;/button&gt;\n  &lt;p&gt;Words: &lt;output aria-live=&quot;polite&quot;&gt;0&lt;/output&gt;&lt;/p&gt;\n<mark>&lt;/script-dependent&gt;</mark>"
+				},
+				{
+					"file": "word-count.js",
+					"language": "javascript",
+					"code": "export async function initialize(element, { signal }) {\n  await new Promise((resolve, reject) => {\n    const aborted = () => {\n      clearTimeout(timer);\n      reject(signal.reason);\n    };\n    const timer = setTimeout(() => {\n      signal.removeEventListener('abort', aborted);\n      resolve();\n    }, 600);\n    signal.addEventListener('abort', aborted, { once: true });\n    if (signal.aborted) aborted();\n  });\n  const field = element.parentElement.querySelector('textarea');\n  const button = element.querySelector('button');\n  const output = element.querySelector('output');\n  if (!field || !button || !output)\n    throw new Error('The word counter needs a field, button and output.');\n  button.addEventListener(\n    'click',\n    () => {\n      const text = field.value.trim();\n      output.value = String(text ? text.split(/\\s+/u).length : 0);\n    },\n    { signal },\n  );\n}",
+					"marked": "<mark>export async function initialize(element, { signal }) {\n  await new Promise((resolve, reject) =&gt; {\n    const aborted = () =&gt; {\n      clearTimeout(timer);\n      reject(signal.reason);\n    };\n    const timer = setTimeout(() =&gt; {\n      signal.removeEventListener('abort', aborted);\n      resolve();\n    }, 600);\n    signal.addEventListener('abort', aborted, { once: true });\n    if (signal.aborted) aborted();\n  });\n  const field = element.parentElement.querySelector('textarea');\n  const button = element.querySelector('button');\n  const output = element.querySelector('output');\n  if (!field || !button || !output)\n    throw new Error('The word counter needs a field, button and output.');\n  button.addEventListener(\n    'click',\n    () =&gt; {\n      const text = field.value.trim();\n      output.value = String(text ? text.split(/\\s+/u).length : 0);\n    },\n    { signal },\n  );\n}</mark>"
+				}
+			],
+			"storybook": false,
+			"html": "<label for=\"draft\">Your draft</label>\n<textarea id=\"draft\" rows=\"3\">Count words after the module is ready.</textarea>\n<script-dependent script=\"../examples/assets/word-count.js\" hidden=\"\">\n\t<button type=\"button\">Count words</button>\n\t<p>Words: <output aria-live=\"polite\">0</output></p>\n</script-dependent>\n",
+			"styles": "",
+			"behavior": null,
+			"behaviorPath": null
+		}
+	],
+	"assets": [
+		{ "file": "word-count.js", "output": "examples/assets/word-count.js" },
+		{ "file": "failure.js", "output": "examples/assets/failure.js" }
+	]
+}

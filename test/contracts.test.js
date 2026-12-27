@@ -96,12 +96,20 @@ describe('published API and automation', () => {
 	it('packs every runtime/types/manifest entry and preserves release scripts', () => {
 		const pkg = json('package.json');
 		expect(pkg.scripts.version).toBe(
-			'node scripts/update-demo-versions.js && git add demo/esm.html',
+			'node scripts/update-demo-versions.js && npm run examples:build -- --stage && git add examples/class-registration/registration.html',
 		);
 		expect(pkg.scripts.postversion).toBe('git push --follow-tags');
-		const before = readFileSync('demo/esm.html', 'utf8');
+		const before = readFileSync(
+			'examples/class-registration/registration.html',
+			'utf8',
+		);
 		execFileSync(process.execPath, ['scripts/update-demo-versions.js']);
-		expect(readFileSync('demo/esm.html', 'utf8')).toBe(before);
+		expect(
+			readFileSync(
+				'examples/class-registration/registration.html',
+				'utf8',
+			),
+		).toBe(before);
 		const [pack] = JSON.parse(
 			execFileSync(
 				'npm',

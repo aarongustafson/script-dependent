@@ -276,7 +276,8 @@ test('real failed and stale imports cannot reveal the wrong content', async ({
 	});
 	await requestSeen;
 	await page.evaluate(() => {
-		document.querySelector('#existing').script = '/demo/word-count.js';
+		document.querySelector('#existing').script =
+			'/examples/assets/word-count.js';
 	});
 	await expect(page.locator('#existing')).toBeVisible();
 	const evaluated = page.waitForResponse('**/slow-module.js');

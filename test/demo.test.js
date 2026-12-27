@@ -7,7 +7,9 @@ it('shows authored failure UI and the JavaScript that updates and reveals it', a
 	const liveGate = page.content.querySelector('#failure');
 	const section = liveGate.closest('section');
 	const example = document.createElement('template');
-	example.innerHTML = section.querySelector('pre code').textContent;
+	example.innerHTML = [...section.querySelectorAll('pre code')]
+		.map((code) => code.textContent)
+		.join('\n');
 	for (const content of [section, example.content]) {
 		const gate = content.querySelector('#failure');
 		const status = content.querySelector('#failure-status');
@@ -22,9 +24,11 @@ it('shows authored failure UI and the JavaScript that updates and reveals it', a
 		expect(gate.contains(status)).toBe(false);
 		expect(gate.contains(retry)).toBe(false);
 	}
-	const script = example.content.querySelector(
-		'script[type="module"]',
-	)?.textContent;
+	const script = [
+		...example.content.querySelectorAll('script[type="module"]:not([src])'),
+	]
+		.map((script) => script.textContent)
+		.join('\n');
 	expect(script).toContain("gate.addEventListener('script-dependent:error'");
 	expect(script).toContain('status.textContent');
 	expect(script).toMatch(/retry\.hidden\s*=\s*false/);

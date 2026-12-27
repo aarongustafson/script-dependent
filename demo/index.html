@@ -12,14 +12,14 @@
 		<header>
 			<p class="eyebrow">Web component / Examples</p>
 			<h1>&lt;script-dependent&gt;</h1>
-			<p class="lede">
+			<div class="lede">
 				Reveal dependent controls when their module is ready. Read the
 				<a
 					href="https://github.com/aarongustafson/script-dependent/blob/main/README.md"
 					>README</a
 				>
 				for the complete API.
-			</p>
+			</div>
 			<nav aria-label="Component resources">
 				<a
 					href="https://github.com/aarongustafson/script-dependent/blob/main/README.md"
@@ -66,13 +66,13 @@
 			<p
 				id="microlighter-status"
 				class="enhancement-status"
+				role="status"
+				hidden
 				data-loading-message="Loading optional code highlighting and Copy controls."
 				data-failure-message="MicroLighter could not load. Code remains readable and selectable; the component loads independently."
 				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load. The component loads independently."
-				role="status"
-				hidden
 			></p>
-
+			<p id="component-status" role="status" hidden></p>
 			<section id="readiness-overview">
 				<h2>Readiness, not just downloading</h2>
 				<p>
@@ -86,8 +86,9 @@
 					These word counters wait briefly to make loading visible.
 					The text fields stay usable throughout. Both successful
 					examples use the
-					<a href="./word-count.js">same initializer</a>, but each
-					gets its own setup.
+					<a href="../examples/assets/word-count.js"
+						>same initializer</a
+					>, but each gets its own setup.
 				</p>
 				<noscript
 					><p>
@@ -104,6 +105,7 @@
 					only after the module has attached their behavior. The field
 					stays outside the gate.
 				</p>
+
 				<div class="code-demo-pair">
 					<tabbed-interface data-demo-tabs presentation="linear">
 						<h3 data-demo-tab="code" hidden>Code</h3>
@@ -114,14 +116,76 @@
 							data-label="HTML"
 						>
 							<pre
-								aria-label="Existing markup code 1"
 								tabindex="0"
-							><code>&lt;label for="existing-text"&gt;Your draft&lt;/label&gt;
-&lt;textarea id="existing-text"&gt;&lt;/textarea&gt;
-<mark>&lt;script-dependent script="./word-count.js" hidden&gt;</mark>
-  &lt;button type="button"&gt;Count words&lt;/button&gt;
-  &lt;p&gt;Words: &lt;output aria-live="polite"&gt;0&lt;/output&gt;&lt;/p&gt;
-<mark>&lt;/script-dependent&gt;</mark></code></pre>
+								aria-label="Existing markup code 1"
+								data-language="html"
+							><code><mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>
+
+&lt;label for=&quot;existing-text&quot;&gt;Your draft&lt;/label&gt;
+&lt;textarea id=&quot;existing-text&quot; rows=&quot;3&quot;&gt;Start with a few words.&lt;/textarea&gt;
+<mark>&lt;script-dependent
+  id=&quot;existing&quot;
+  script=&quot;../examples/assets/word-count.js&quot;
+  hidden=&quot;&quot;
+&gt;</mark>
+  &lt;button type=&quot;button&quot;&gt;Count words&lt;/button&gt;
+  &lt;p&gt;Words: &lt;output aria-live=&quot;polite&quot;&gt;0&lt;/output&gt;&lt;/p&gt;
+<mark>&lt;/script-dependent&gt;</mark>
+&lt;p id=&quot;existing-status&quot; role=&quot;status&quot;&gt;
+  You can edit the draft while the counter loads.
+&lt;/p&gt;
+
+&lt;script type="module"&gt;
+<mark>export async function initialize(element, { signal }) {
+  await new Promise((resolve, reject) =&gt; {
+    const aborted = () =&gt; {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    const timer = setTimeout(() =&gt; {
+      signal.removeEventListener('abort', aborted);
+      resolve();
+    }, 600);
+    signal.addEventListener('abort', aborted, { once: true });
+    if (signal.aborted) aborted();
+  });
+  const field = element.parentElement.querySelector('textarea');
+  const button = element.querySelector('button');
+  const output = element.querySelector('output');
+  if (!field || !button || !output)
+    throw new Error('The word counter needs a field, button and output.');
+  button.addEventListener(
+    'click',
+    () =&gt; {
+      const text = field.value.trim();
+      output.value = String(text ? text.split(/\s+/u).length : 0);
+    },
+    { signal },
+  );
+}</mark>
+&lt;/script&gt;
+
+&lt;script type="module"&gt;
+<mark>export function mount(root) {
+  const gate = root.querySelector('script-dependent');
+  const status = root.querySelector('[role=&quot;status&quot;]');
+  const update = () =&gt; {
+    if (gate.state === 'ready')
+      status.textContent = 'The word counter is ready.';
+    else if (gate.state === 'error')
+      status.textContent =
+        'The enhancement could not start. The ordinary text field is still available.';
+  };
+  gate.addEventListener('script-dependent:ready', update);
+  gate.addEventListener('script-dependent:error', update);
+  update();
+  return () =&gt; {
+    gate.removeEventListener('script-dependent:ready', update);
+    gate.removeEventListener('script-dependent:error', update);
+  };
+}</mark>
+<mark>mount(document);</mark>
+&lt;/script&gt;</code></pre>
 						</micro-lighter>
 						<h3 data-demo-tab="live" hidden>Live example</h3>
 						<div class="demo" data-demo-label="Live example">
@@ -130,8 +194,8 @@
 Start with a few words.</textarea>
 							<script-dependent
 								id="existing"
-								script="./word-count.js"
-								hidden
+								script="../examples/assets/word-count.js"
+								hidden=""
 							>
 								<button type="button">Count words</button>
 								<p>
@@ -145,7 +209,6 @@ Start with a few words.</textarea>
 					</tabbed-interface>
 				</div>
 			</section>
-
 			<section class="demo-section" id="template-content">
 				<h2>Inert template content</h2>
 				<p>
@@ -154,6 +217,7 @@ Start with a few words.</textarea>
 					wrapper instantiates it once and passes the resulting
 					content to the initializer.
 				</p>
+
 				<div class="code-demo-pair">
 					<tabbed-interface data-demo-tabs presentation="linear">
 						<h3 data-demo-tab="code" hidden>Code</h3>
@@ -164,16 +228,81 @@ Start with a few words.</textarea>
 							data-label="HTML"
 						>
 							<pre
-								aria-label="Inert template content code 2"
 								tabindex="0"
-							><code>&lt;label for="template-text"&gt;Another draft&lt;/label&gt;
-&lt;textarea id="template-text"&gt;&lt;/textarea&gt;
-<mark>&lt;script-dependent script="./word-count.js" hidden&gt;</mark>
+								aria-label="Inert template content code 2"
+								data-language="html"
+							><code><mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>
+
+&lt;label for=&quot;template-text&quot;&gt;Another draft&lt;/label&gt;
+&lt;textarea id=&quot;template-text&quot; rows=&quot;3&quot;&gt;Template content starts inert.&lt;/textarea&gt;
+<mark>&lt;script-dependent
+  id=&quot;templated&quot;
+  script=&quot;../examples/assets/word-count.js&quot;
+  hidden=&quot;&quot;
+&gt;</mark>
   &lt;template&gt;
-    &lt;button type="button"&gt;Count words&lt;/button&gt;
-    &lt;p&gt;Words: &lt;output aria-live="polite"&gt;0&lt;/output&gt;&lt;/p&gt;
+    &lt;button type=&quot;button&quot;&gt;Count words&lt;/button&gt;
+    &lt;p&gt;
+      Words:
+      &lt;output aria-live=&quot;polite&quot;&gt;0&lt;/output&gt;
+    &lt;/p&gt;
   &lt;/template&gt;
-<mark>&lt;/script-dependent&gt;</mark></code></pre>
+<mark>&lt;/script-dependent&gt;</mark>
+&lt;p id=&quot;templated-status&quot; role=&quot;status&quot;&gt;
+  The template counter is loading; your draft is available.
+&lt;/p&gt;
+
+&lt;script type="module"&gt;
+<mark>export async function initialize(element, { signal }) {
+  await new Promise((resolve, reject) =&gt; {
+    const aborted = () =&gt; {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    const timer = setTimeout(() =&gt; {
+      signal.removeEventListener('abort', aborted);
+      resolve();
+    }, 600);
+    signal.addEventListener('abort', aborted, { once: true });
+    if (signal.aborted) aborted();
+  });
+  const field = element.parentElement.querySelector('textarea');
+  const button = element.querySelector('button');
+  const output = element.querySelector('output');
+  if (!field || !button || !output)
+    throw new Error('The word counter needs a field, button and output.');
+  button.addEventListener(
+    'click',
+    () =&gt; {
+      const text = field.value.trim();
+      output.value = String(text ? text.split(/\s+/u).length : 0);
+    },
+    { signal },
+  );
+}</mark>
+&lt;/script&gt;
+
+&lt;script type="module"&gt;
+<mark>export function mount(root) {
+  const gate = root.querySelector('script-dependent');
+  const status = root.querySelector('[role=&quot;status&quot;]');
+  const update = () =&gt; {
+    if (gate.state === 'ready')
+      status.textContent = 'The word counter is ready.';
+    else if (gate.state === 'error')
+      status.textContent =
+        'The enhancement could not start. The ordinary text field is still available.';
+  };
+  gate.addEventListener('script-dependent:ready', update);
+  gate.addEventListener('script-dependent:error', update);
+  update();
+  return () =&gt; {
+    gate.removeEventListener('script-dependent:ready', update);
+    gate.removeEventListener('script-dependent:error', update);
+  };
+}</mark>
+<mark>mount(document);</mark>
+&lt;/script&gt;</code></pre>
 						</micro-lighter>
 						<h3 data-demo-tab="live" hidden>Live example</h3>
 						<div class="demo" data-demo-label="Live example">
@@ -182,8 +311,8 @@ Start with a few words.</textarea>
 Template content starts inert.</textarea>
 							<script-dependent
 								id="templated"
-								script="./word-count.js"
-								hidden
+								script="../examples/assets/word-count.js"
+								hidden=""
 							>
 								<template>
 									<button type="button">Count words</button>
@@ -201,7 +330,6 @@ Template content starts inert.</textarea>
 					</tabbed-interface>
 				</div>
 			</section>
-
 			<section class="demo-section" id="failure-recovery">
 				<h2>Failure and recovery</h2>
 				<p>
@@ -213,12 +341,15 @@ Template content starts inert.</textarea>
 				<p>
 					The status paragraph and hidden retry button are authored in
 					the HTML, outside the gate. The
-					<a href="./demo.js">demo JavaScript</a> replaces the
-					paragraph’s text and reveals the retry button when it
-					receives <code>script-dependent:error</code>. The component
-					emits the event; it doesn’t create messages or recovery
-					controls.
+					<a href="../examples/failure-recovery/behavior.js"
+						>demo JavaScript</a
+					>
+					replaces the paragraph’s text and reveals the retry button
+					when it receives
+					<code>script-dependent:error</code>. The component emits the
+					event; it doesn’t create messages or recovery controls.
 				</p>
+
 				<div class="code-demo-pair">
 					<tabbed-interface data-demo-tabs presentation="linear">
 						<h3 data-demo-tab="code" hidden>Code</h3>
@@ -229,39 +360,68 @@ Template content starts inert.</textarea>
 							data-label="HTML"
 						>
 							<pre
-								aria-label="Failure and recovery code 3"
 								tabindex="0"
-							><code><mark>&lt;script-dependent id="failure" script="./failure.js" hidden&gt;</mark>
-  &lt;button type="button"&gt;Open enhanced editor&lt;/button&gt;
+								aria-label="Failure and recovery code 3"
+								data-language="html"
+							><code><mark>&lt;script type=&quot;module&quot; src=&quot;../define.js&quot;&gt;&lt;/script&gt;</mark>
+
+<mark>&lt;script-dependent id=&quot;failure&quot; script=&quot;../examples/assets/failure.js&quot; hidden=&quot;&quot;&gt;</mark>
+  &lt;button type=&quot;button&quot;&gt;Open enhanced editor&lt;/button&gt;
 <mark>&lt;/script-dependent&gt;</mark>
-&lt;p&gt;&lt;a href="#existing-text"&gt;Use the ordinary text field&lt;/a&gt;&lt;/p&gt;
-&lt;p id="failure-status" role="status"&gt;
+&lt;p&gt;
+  &lt;a href=&quot;#existing-text&quot;&gt;Use the ordinary text field&lt;/a&gt;
+&lt;/p&gt;
+&lt;p id=&quot;failure-status&quot; role=&quot;status&quot;&gt;
   The ordinary text field is always available.
 &lt;/p&gt;
-&lt;button id="retry" type="button" hidden&gt;Try again&lt;/button&gt;
+&lt;button id=&quot;retry&quot; type=&quot;button&quot; hidden=&quot;&quot;&gt;Try again&lt;/button&gt;
 
 &lt;script type="module"&gt;
-  const gate = document.querySelector('#failure');
-  const status = document.querySelector('#failure-status');
-  const retry = document.querySelector('#retry');
+<mark>export function initialize() {
+  throw new Error('This demo deliberately fails initialization.');
+}</mark>
+&lt;/script&gt;
 
-  <mark>gate.addEventListener('script-dependent:error', () =&gt; {
-    status.textContent =
-      'The enhancement could not start. ' +
-      'The ordinary text field is still available.';
-    retry.hidden = false;
-  });
-  retry.addEventListener('click', () =&gt; gate.retry());
-
-  await import('../define.js');</mark>
+&lt;script type="module"&gt;
+<mark>export function mount(root) {
+  const gate = root.querySelector('#failure');
+  const status = root.querySelector('#failure-status');
+  const retry = root.querySelector('#retry');
+  const recovery = root.querySelector('a[href=&quot;#existing-text&quot;]');
+  const update = () =&gt; {
+    if (gate.state === 'error') {
+      status.textContent =
+        'The enhancement could not start. The ordinary text field is still available.';
+      retry.hidden = false;
+    }
+  };
+  const tryAgain = () =&gt; gate.retry();
+  const showField = () =&gt; {
+    const field = (root.ownerDocument || root).getElementById(
+      'existing-text',
+    );
+    const tabs = field?.closest('tabbed-interface[data-demo-tabs]');
+    if (tabs?.layout === 'tabs') tabs.activeIndex = 1;
+  };
+  gate.addEventListener('script-dependent:error', update);
+  retry.addEventListener('click', tryAgain);
+  recovery.addEventListener('click', showField);
+  update();
+  return () =&gt; {
+    gate.removeEventListener('script-dependent:error', update);
+    retry.removeEventListener('click', tryAgain);
+    recovery.removeEventListener('click', showField);
+  };
+}</mark>
+<mark>mount(document);</mark>
 &lt;/script&gt;</code></pre>
 						</micro-lighter>
 						<h3 data-demo-tab="live" hidden>Live example</h3>
 						<div class="demo" data-demo-label="Live example">
 							<script-dependent
 								id="failure"
-								script="./failure.js"
-								hidden
+								script="../examples/assets/failure.js"
+								hidden=""
 							>
 								<button type="button">
 									Open enhanced editor
@@ -275,7 +435,7 @@ Template content starts inert.</textarea>
 							<p id="failure-status" role="status">
 								The ordinary text field is always available.
 							</p>
-							<button id="retry" type="button" hidden>
+							<button id="retry" type="button" hidden="">
 								Try again
 							</button>
 						</div>
@@ -287,13 +447,20 @@ Template content starts inert.</textarea>
 			<p>
 				Made with ❤️ by
 				<a href="https://github.com/aarongustafson">Aaron Gustafson</a>.
-				View the source on
-				<a href="https://github.com/aarongustafson/script-dependent"
-					>GitHub</a
-				>.
 			</p>
 		</footer>
-		<script type="module" src="./demo.js"></script>
+		<script type="module">
+			try {
+				await import('../define.js');
+			} catch (error) {
+				console.error('The component could not load.', error);
+				const status = document.getElementById('component-status');
+				status.textContent =
+					'The component could not load. Your text fields remain available.';
+				status.hidden = false;
+			}
+		</script>
+		<script type="module" src="./example-behaviors.js"></script>
 		<script type="module" src="./code-examples.js"></script>
 	</body>
 </html>

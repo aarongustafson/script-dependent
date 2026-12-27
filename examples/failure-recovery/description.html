@@ -1,0 +1,14 @@
+<p>
+	This initializer deliberately rejects. The unavailable button stays hidden,
+	and the ordinary link remains usable.
+	<code>retry()</code> starts another attempt; this example will fail again
+	rather than pretend to recover.
+</p>
+<p>
+	The status paragraph and hidden retry button are authored in the HTML,
+	outside the gate. The
+	<a href="../examples/failure-recovery/behavior.js">demo JavaScript</a>
+	replaces the paragraph’s text and reveals the retry button when it receives
+	<code>script-dependent:error</code>. The component emits the event; it
+	doesn’t create messages or recovery controls.
+</p>

@@ -11,7 +11,7 @@ export async function initialize(element, { signal }) {
 		signal.addEventListener('abort', aborted, { once: true });
 		if (signal.aborted) aborted();
 	});
-	const field = element.closest('.demo').querySelector('textarea');
+	const field = element.parentElement.querySelector('textarea');
 	const button = element.querySelector('button');
 	const output = element.querySelector('output');
 	if (!field || !button || !output)

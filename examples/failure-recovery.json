@@ -1,0 +1,34 @@
+{
+	"id": "failure-recovery",
+	"title": "Failure and recovery",
+	"description": "failure-recovery/description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Failure and recovery code 3",
+		"live": "Live example"
+	},
+	"live": {
+		"html": "failure-recovery/example.html",
+		"behavior": {
+			"file": "failure-recovery/behavior.js",
+			"export": "mount"
+		}
+	},
+	"sources": [
+		{ "file": "content/registration.html", "language": "html" },
+		{
+			"file": "failure-recovery/example.html",
+			"language": "html"
+		},
+		{
+			"file": "failure.js",
+			"language": "javascript"
+		},
+		{
+			"file": "failure-recovery/behavior.js",
+			"language": "javascript"
+		}
+	],
+	"storybook": false
+}

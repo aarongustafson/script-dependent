@@ -1,0 +1,33 @@
+{
+	"id": "template-content",
+	"title": "Inert template content",
+	"description": "template-content/description.html",
+	"lang": "en",
+	"dir": "ltr",
+	"labels": {
+		"code": "Inert template content code 2",
+		"live": "Live example"
+	},
+	"live": {
+		"html": "template-content/example.html",
+		"behavior": {
+			"file": "template-content/behavior.js",
+			"export": "mount"
+		}
+	},
+	"sources": [
+		{ "file": "content/registration.html", "language": "html" },
+		{
+			"file": "template-content/example.html",
+			"language": "html"
+		},
+		{
+			"file": "word-count.js",
+			"language": "javascript"
+		},
+		{
+			"file": "template-content/behavior.js",
+			"language": "javascript"
+		}
+	]
+}

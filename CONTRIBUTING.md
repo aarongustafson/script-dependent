@@ -54,6 +54,10 @@ Enhancement suggestions are tracked as GitHub issues. When creating an enhanceme
 
 For demo changes, read [the demo editing guide](demo/README.md) first.
 It explains which files belong to the starter and which to edit locally.
+Author examples in [examples/](examples/README.md), then run
+`npm run examples:build` and commit the generated demos, assets, and catalog.
+Lint verifies that output is current. `npm run pages:build` stages the public
+site in ignored `_site/`; it does not publish the site or package.
 
 1. Clone the repository
 2. Install dependencies: `npm install`

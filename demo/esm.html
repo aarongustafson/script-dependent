@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 	<head>
-		<meta charset="utf-8" />
+		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>script-dependent via esm.sh</title>
 		<link rel="stylesheet" href="./demo-shell.css" />
@@ -10,18 +10,24 @@
 	<body data-demo-page="full" data-syntax-theme="github">
 		<a class="skip-link" href="#main">Skip to examples</a>
 		<header>
-			<h1>esm.sh CDN sanity check</h1>
-			<p>
+			<p class="eyebrow">Web component / esm.sh</p>
+			<h1>&lt;script-dependent&gt;</h1>
+			<div class="lede">
 				This page loads the component class from <code>esm.sh</code> and
 				registers it manually. It requires the package version below to
 				be published; the local demo does not depend on a CDN.
-			</p>
-			<p>
+			</div>
+			<nav aria-label="Component resources">
 				<a
 					href="https://github.com/aarongustafson/script-dependent/blob/main/README.md"
 					>Read the README</a
 				>
-			</p>
+				<a href="https://github.com/aarongustafson/script-dependent"
+					>View on GitHub</a
+				>
+				<a href="./index.html">All examples</a>
+				<a href="./unpkg.html">unpkg example</a>
+			</nav>
 			<div
 				id="demo-tabs-controls"
 				class="demo-tabs-controls"
@@ -57,15 +63,16 @@
 			<p
 				id="microlighter-status"
 				class="enhancement-status"
+				role="status"
+				hidden
 				data-loading-message="Loading optional code highlighting and Copy controls."
 				data-failure-message="MicroLighter could not load. Code remains readable and selectable; the component loads independently."
 				data-theme-failure-message="Code highlighting and Copy controls are available, but the syntax theme could not load. The component loads independently."
-				role="status"
-				hidden
 			></p>
 
 			<section class="demo-section" id="class-registration">
 				<h2>Import and register the class</h2>
+
 				<div class="code-demo-pair">
 					<tabbed-interface data-demo-tabs presentation="linear">
 						<h3 data-demo-tab="code" hidden>Code</h3>
@@ -76,33 +83,63 @@
 							data-label="HTML"
 						>
 							<pre
-								aria-label="Import and register the class code 1"
 								tabindex="0"
-							><code>&lt;script type="module"&gt;
-  <mark>import { ScriptDependentElement } from
-    'https://esm.sh/@aarongustafson/script-dependent@1.1.1/script-dependent.js?bundle&amp;target=es2022';</mark>
+								aria-label="Import and register the class code 1"
+								data-language="html"
+							><code><mark>&lt;script type=&quot;module&quot;&gt;
+  import { ScriptDependentElement } from 'https://esm.sh/@aarongustafson/script-dependent@1.1.1/script-dependent.js?bundle&amp;target=es2022';
 
-  if (!<mark>customElements.get('script-dependent')</mark>) {
-    <mark>customElements.define(
-      'script-dependent',
-      ScriptDependentElement,
-    );</mark>
+  if (!customElements.get('script-dependent')) {
+    customElements.define('script-dependent', ScriptDependentElement);
   }
-&lt;/script&gt;
+&lt;/script&gt;</mark>
 
-&lt;label for="draft"&gt;Your draft&lt;/label&gt;
-&lt;textarea id="draft"&gt;&lt;/textarea&gt;
-<mark>&lt;script-dependent script="./word-count.js" hidden&gt;</mark>
-  &lt;button type="button"&gt;Count words&lt;/button&gt;
-  &lt;p&gt;Words: &lt;output aria-live="polite"&gt;0&lt;/output&gt;&lt;/p&gt;
-<mark>&lt;/script-dependent&gt;</mark></code></pre>
+&lt;label for=&quot;draft&quot;&gt;Your draft&lt;/label&gt;
+&lt;textarea id=&quot;draft&quot; rows=&quot;3&quot;&gt;Count words after the module is ready.&lt;/textarea&gt;
+<mark>&lt;script-dependent script=&quot;../examples/assets/word-count.js&quot; hidden=&quot;&quot;&gt;</mark>
+  &lt;button type=&quot;button&quot;&gt;Count words&lt;/button&gt;
+  &lt;p&gt;Words: &lt;output aria-live=&quot;polite&quot;&gt;0&lt;/output&gt;&lt;/p&gt;
+<mark>&lt;/script-dependent&gt;</mark>
+
+&lt;script type="module"&gt;
+<mark>export async function initialize(element, { signal }) {
+  await new Promise((resolve, reject) =&gt; {
+    const aborted = () =&gt; {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    const timer = setTimeout(() =&gt; {
+      signal.removeEventListener('abort', aborted);
+      resolve();
+    }, 600);
+    signal.addEventListener('abort', aborted, { once: true });
+    if (signal.aborted) aborted();
+  });
+  const field = element.parentElement.querySelector('textarea');
+  const button = element.querySelector('button');
+  const output = element.querySelector('output');
+  if (!field || !button || !output)
+    throw new Error('The word counter needs a field, button and output.');
+  button.addEventListener(
+    'click',
+    () =&gt; {
+      const text = field.value.trim();
+      output.value = String(text ? text.split(/\s+/u).length : 0);
+    },
+    { signal },
+  );
+}</mark>
+&lt;/script&gt;</code></pre>
 						</micro-lighter>
 						<h3 data-demo-tab="live" hidden>Live example</h3>
 						<div class="demo" data-demo-label="Live example">
 							<label for="draft">Your draft</label>
 							<textarea id="draft" rows="3">
 Count words after the module is ready.</textarea>
-							<script-dependent script="./word-count.js" hidden>
+							<script-dependent
+								script="../examples/assets/word-count.js"
+								hidden=""
+							>
 								<button type="button">Count words</button>
 								<p>
 									Words: <output aria-live="polite">0</output>
@@ -117,13 +154,8 @@ Count words after the module is ready.</textarea>
 			<p>
 				Made with ❤️ by
 				<a href="https://github.com/aarongustafson">Aaron Gustafson</a>.
-				View the source on
-				<a href="https://github.com/aarongustafson/script-dependent"
-					>GitHub</a
-				>.
 			</p>
 		</footer>
-
 		<script type="module">
 			import { ScriptDependentElement } from 'https://esm.sh/@aarongustafson/script-dependent@1.1.1/script-dependent.js?bundle&target=es2022';
 
@@ -134,6 +166,7 @@ Count words after the module is ready.</textarea>
 				);
 			}
 		</script>
+
 		<script type="module" src="./code-examples.js"></script>
 	</body>
 </html>
