@@ -6,10 +6,19 @@ it('shows authored failure UI and the JavaScript that updates and reveals it', a
 	page.innerHTML = await readFile('demo/index.html', 'utf8');
 	const liveGate = page.content.querySelector('#failure');
 	const section = liveGate.closest('section');
+	const catalog = JSON.parse(await readFile('examples/catalog.json', 'utf8'));
+	const authored = catalog.examples.find(
+		(example) => example.id === 'failure-recovery',
+	);
+	const markup = authored.sources.find(
+		(source) => source.file === 'failure-recovery/example.html',
+	).code;
+	const displayed = [...section.querySelectorAll('pre code')].map(
+		(code) => code.textContent,
+	);
+	expect(displayed.some((code) => code.includes(markup))).toBe(true);
 	const example = document.createElement('template');
-	example.innerHTML = [...section.querySelectorAll('pre code')]
-		.map((code) => code.textContent)
-		.join('\n');
+	example.innerHTML = markup;
 	for (const content of [section, example.content]) {
 		const gate = content.querySelector('#failure');
 		const status = content.querySelector('#failure-status');
@@ -24,11 +33,7 @@ it('shows authored failure UI and the JavaScript that updates and reveals it', a
 		expect(gate.contains(status)).toBe(false);
 		expect(gate.contains(retry)).toBe(false);
 	}
-	const script = [
-		...example.content.querySelectorAll('script[type="module"]:not([src])'),
-	]
-		.map((script) => script.textContent)
-		.join('\n');
+	const script = displayed.join('\n');
 	expect(script).toContain("gate.addEventListener('script-dependent:error'");
 	expect(script).toContain('status.textContent');
 	expect(script).toMatch(/retry\.hidden\s*=\s*false/);

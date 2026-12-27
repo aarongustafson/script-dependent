@@ -36,6 +36,8 @@ adapters must resolve document-relative initializer URLs before mounting.
 The canonical compiler and Pages builder come from the starter; don’t fork
 them. Shared full-demo presentation remains in the managed demo shell.
 `styles.css` here is only for component examples.
+Its display rule applies only after `hidden` is removed, so standalone catalog
+consumers retain native hiding without the demo shell.
 
 The package exports `./examples/catalog.json` and publishes its initializer
 assets and feedback behavior modules. The index’s `publicFiles` is a separate

@@ -7,7 +7,7 @@
 		"registrationExport": "./define.js",
 		"version": "1.1.1"
 	},
-	"styles": "script-dependent {\n\tdisplay: block;\n\tmargin-block-start: 1rem;\n}\n",
+	"styles": "script-dependent:not([hidden]) {\n\tdisplay: block;\n\tmargin-block-start: 1rem;\n}\n",
 	"publicFiles": [
 		"script-dependent.js",
 		"define.js",

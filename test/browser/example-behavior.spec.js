@@ -1,5 +1,37 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
 import { serveDemo } from './demo-fixture.js';
+
+test('catalog presentation preserves native hidden gates without the demo shell', async ({
+	page,
+}) => {
+	await serveDemo(page);
+	const catalog = JSON.parse(
+		await readFile(
+			new URL('../../examples/catalog.json', import.meta.url),
+			'utf8',
+		),
+	);
+	const example = catalog.examples.find(
+		(example) => example.id === 'existing-markup',
+	);
+	await page.route('**/demo/catalog.html', (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: `<!doctype html><html lang="en"><title>Catalog native fallback</title><style>${catalog.styles}</style><body>${example.html}</body></html>`,
+		}),
+	);
+	await page.goto('http://code-demo.test/demo/catalog.html');
+	await expect(page.locator('textarea')).toBeVisible();
+	await expect(page.locator('script-dependent')).toBeHidden();
+	await expect(
+		page.getByRole('button', { name: 'Count words', includeHidden: true }),
+	).toBeHidden();
+	await page
+		.locator('script-dependent')
+		.evaluate((gate) => gate.removeAttribute('hidden'));
+	await expect(page.locator('script-dependent')).toBeVisible();
+});
 
 test('the copied existing-markup example counts words without a demo wrapper', async ({
 	page,
