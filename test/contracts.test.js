@@ -110,13 +110,18 @@ describe('published API and automation', () => {
 				'utf8',
 			),
 		).toBe(before);
-		const [pack] = JSON.parse(
+		const packResult = JSON.parse(
 			execFileSync(
 				'npm',
 				['pack', '--dry-run', '--json', '--ignore-scripts'],
 				{ encoding: 'utf8' },
 			),
 		);
+		const packages = Array.isArray(packResult)
+			? packResult
+			: Object.values(packResult);
+		expect(packages).toHaveLength(1);
+		const [pack] = packages;
 		const files = pack.files.map((file) => file.path);
 		for (const file of [
 			'index.js',
