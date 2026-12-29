@@ -231,6 +231,9 @@ technology; this wrapper cannot make arbitrary content accessible.
 
 ## Development
 
+Follow [the development setup](CONTRIBUTING.md#development-setup) for the
+required Node.js/npm versions and a clean dependency install.
+
 Browser CI uses the official Playwright image rather than downloading browser
 engines and system packages on each run. Keep its version in
 `.github/workflows/ci.yml` aligned with the locked Playwright packages;
@@ -242,7 +245,6 @@ Failed tests retain traces in `test-results/`, uploaded as
 network data, so review their contents before sharing.
 
 ```sh
-npm ci
 npm run test:run
 npm run test:types
 npm run lint
