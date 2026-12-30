@@ -5,7 +5,7 @@
 		"package": "@aarongustafson/script-dependent",
 		"tagName": "script-dependent",
 		"registrationExport": "./define.js",
-		"version": "1.1.1"
+		"version": "1.2.0"
 	},
 	"styles": "script-dependent:not([hidden]) {\n\tdisplay: block;\n\tmargin-block-start: 1rem;\n}\n",
 	"publicFiles": [
@@ -176,8 +176,8 @@
 				{
 					"file": "class-registration/registration.html",
 					"language": "html",
-					"code": "<script type=\"module\">\n  import { ScriptDependentElement } from 'https://esm.sh/@aarongustafson/script-dependent@1.1.1/script-dependent.js?bundle&target=es2022';\n\n  if (!customElements.get('script-dependent')) {\n    customElements.define('script-dependent', ScriptDependentElement);\n  }\n</script>",
-					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { ScriptDependentElement } from 'https://esm.sh/@aarongustafson/script-dependent@1.1.1/script-dependent.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('script-dependent')) {\n    customElements.define('script-dependent', ScriptDependentElement);\n  }\n&lt;/script&gt;</mark>"
+					"code": "<script type=\"module\">\n  import { ScriptDependentElement } from 'https://esm.sh/@aarongustafson/script-dependent@1.2.0/script-dependent.js?bundle&target=es2022';\n\n  if (!customElements.get('script-dependent')) {\n    customElements.define('script-dependent', ScriptDependentElement);\n  }\n</script>",
+					"marked": "<mark>&lt;script type=&quot;module&quot;&gt;\n  import { ScriptDependentElement } from 'https://esm.sh/@aarongustafson/script-dependent@1.2.0/script-dependent.js?bundle&amp;target=es2022';\n\n  if (!customElements.get('script-dependent')) {\n    customElements.define('script-dependent', ScriptDependentElement);\n  }\n&lt;/script&gt;</mark>"
 				},
 				{
 					"file": "class-registration/example.html",
